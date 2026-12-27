@@ -94,7 +94,8 @@ impl XdgShellHandler for App {
         _surface: PopupSurface,
         _positioner: PositionerState,
         _token: u32,
-    ) {}
+    ) {
+    }
 }
 
 impl SelectionHandler for App {
@@ -151,7 +152,8 @@ impl SeatHandler for App {
         &mut self,
         _seat: &Seat<Self>,
         _image: smithay::input::pointer::CursorImageStatus,
-    ) {}
+    ) {
+    }
 }
 
 impl ClientData for ClientState {
@@ -260,9 +262,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let mut window_size = backend.window_size().to_logical(1);
     let start_time = std::time::Instant::now();
 
-    let keyboard: KeyboardHandle<App> = state
-        .seat
-        .add_keyboard(Default::default(), 200, 200)?;
+    let keyboard: KeyboardHandle<App> = state.seat.add_keyboard(Default::default(), 200, 200)?;
     let pointer: PointerHandle<App> = state.seat.add_pointer();
 
     std::env::set_var("WAYLAND_DISPLAY", "lumen-0");
@@ -281,62 +281,61 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     loop {
         let mut quit = false;
 
-        let status = winit.dispatch_new_events(|event| match event {
-            WinitEvent::Resized { size, .. } => {
-                window_size = size.to_logical(1);
-            }
-            WinitEvent::CloseRequested => {
-                quit = true;
-            }
-            WinitEvent::Input(event) => match event {
-                InputEvent::Keyboard { event } => {
-                    let serial = SERIAL_COUNTER.fetch_add(1, Ordering::SeqCst).into();
-                    keyboard.input::<(), _>(
-                        &mut state,
-                        event.key_code(),
-                        event.state(),
-                        serial,
-                        event.time() as u32,
-                        |_, _, _| FilterResult::Forward,
-                    );
+        let status =
+            winit.dispatch_new_events(|event| match event {
+                WinitEvent::Resized { size, .. } => {
+                    window_size = size.to_logical(1);
                 }
-                InputEvent::PointerMotionAbsolute { event } => {
-                    let location = event.position_transformed(window_size);
-                    let focus = state
-                        .xdg_shell_state
-                        .toplevel_surfaces()
-                        .iter()
-                        .next()
-                        .map(|surface| (surface.wl_surface().clone(), Point::from((0.0, 0.0))));
-                    let serial = SERIAL_COUNTER.fetch_add(1, Ordering::SeqCst).into();
-                    pointer.motion(
-                        &mut state,
-                        focus,
-                        &MotionEvent {
-                            location,
+                WinitEvent::CloseRequested => {
+                    quit = true;
+                }
+                WinitEvent::Input(event) => match event {
+                    InputEvent::Keyboard { event } => {
+                        let serial = SERIAL_COUNTER.fetch_add(1, Ordering::SeqCst).into();
+                        keyboard.input::<(), _>(
+                            &mut state,
+                            event.key_code(),
+                            event.state(),
                             serial,
-                            time: event.time() as u32,
-                        },
-                    );
-                    pointer.frame(&mut state);
-                }
-                InputEvent::PointerButton { event } => {
-                    let serial = SERIAL_COUNTER.fetch_add(1, Ordering::SeqCst).into();
-                    pointer.button(
-                        &mut state,
-                        &ButtonEvent {
-                            serial,
-                            time: event.time() as u32,
-                            button: event.button_code(),
-                            state: event.state(),
-                        },
-                    );
-                    pointer.frame(&mut state);
-                }
+                            event.time() as u32,
+                            |_, _, _| FilterResult::Forward,
+                        );
+                    }
+                    InputEvent::PointerMotionAbsolute { event } => {
+                        let location = event.position_transformed(window_size);
+                        let focus =
+                            state.xdg_shell_state.toplevel_surfaces().iter().next().map(
+                                |surface| (surface.wl_surface().clone(), Point::from((0.0, 0.0))),
+                            );
+                        let serial = SERIAL_COUNTER.fetch_add(1, Ordering::SeqCst).into();
+                        pointer.motion(
+                            &mut state,
+                            focus,
+                            &MotionEvent {
+                                location,
+                                serial,
+                                time: event.time() as u32,
+                            },
+                        );
+                        pointer.frame(&mut state);
+                    }
+                    InputEvent::PointerButton { event } => {
+                        let serial = SERIAL_COUNTER.fetch_add(1, Ordering::SeqCst).into();
+                        pointer.button(
+                            &mut state,
+                            &ButtonEvent {
+                                serial,
+                                time: event.time() as u32,
+                                button: event.button_code(),
+                                state: event.state(),
+                            },
+                        );
+                        pointer.frame(&mut state);
+                    }
+                    _ => {}
+                },
                 _ => {}
-            },
-            _ => {}
-        });
+            });
 
         match status {
             PumpStatus::Continue => {}
@@ -395,4 +394,3 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
 
     Ok(())
 }
-
