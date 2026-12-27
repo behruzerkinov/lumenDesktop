@@ -1,0 +1,25 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/lumen-common",
+    "crates/lumen-compositor",
+    "crates/lumen-shell",
+    "crates/lumen-settings",
+    "crates/lumen-session",
+    "crates/lumen-daemon",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+authors = ["Lumen Contributors"]
+
+[workspace.dependencies]
+smithay = "0.7.1"
+
+
+[profile.release]
+opt-level = 2
+lto = "thin"
+codegen-units = 4
