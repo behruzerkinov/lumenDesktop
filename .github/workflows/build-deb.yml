@@ -1,0 +1,60 @@
+name: Build and Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: debian:13
+
+    steps:
+      - name: Install system dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            build-essential pkg-config git curl ca-certificates \
+            libwayland-dev wayland-protocols libxkbcommon-dev \
+            libinput-dev libudev-dev libgbm-dev libdrm-dev libseat-dev \
+            libegl-dev libgles2-mesa-dev libpixman-1-dev \
+            libgtk-4-dev libgtk4-layer-shell-dev \
+            xwayland dbus-user-session
+
+      - name: Install Rust toolchain
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable
+          echo "$HOME/.cargo/bin" >> $GITHUB_PATH
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Format check
+        run: cargo fmt --check
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Tests
+        run: cargo test --workspace
+
+      - name: Build release
+        run: cargo build --release --workspace
+
+      - name: Build .deb (cargo-deb)
+        run: |
+          cargo install cargo-deb --locked
+          cargo deb -p lumen-compositor
+          cargo deb -p lumen-shell
+          cargo deb -p lumen-settings
+          cargo deb -p lumen-session
+          cargo deb -p lumen-daemon
+        continue-on-error: true
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: lumen-debs
+          path: target/debian/*.deb
