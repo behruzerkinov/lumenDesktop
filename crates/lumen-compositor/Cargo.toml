@@ -1,0 +1,20 @@
+[package]
+name = "lumen-compositor"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "lumen-compositor"
+path = "src/main.rs"
+
+[dependencies]
+lumen-common = { path = "../lumen-common" }
+smithay = { workspace = true, features = ["backend_winit", "backend_x11", "renderer_gl", "renderer_multi", "desktop", "wayland_frontend", "xwayland"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+calloop = "0.14"
+wayland-server = "0.31"
+wayland-protocols = "0.32"
+winit = "0.30"
