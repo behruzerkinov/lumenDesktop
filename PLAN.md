@@ -1,11 +1,12 @@
 # Lumen — Plan
 
-## Current milestone: M0 (Environment inspection and project scaffold) ✓ Complete
+## Current milestone: M1 (Nested Wayland compositor proof of concept) — in progress
 
 ## Status
 
 - M0: Complete
-- M1–M7: Not started
+- M1: Compositor builds and runs nested (winit backend). Tested locally on 2026-12-27.
+- M2–M7: Not started
 
 ## Completed work
 
@@ -16,25 +17,25 @@
 - `cargo clippy --workspace --all-targets -- -D warnings` passes.
 - README.md, AGENTS.md, PLAN.md created.
 - CI workflow created.
+- M1 compositor: winit nested backend, keyboard/pointer input, XDG toplevel, Wayland socket lumen-0. Tested locally: compositor starts, EGL/GLES2 on Intel HD Graphics 400, accepts Wayland clients (alacritty connected and created toplevel).
+- M1 x11 backend: returns clear unimplemented error.
+- lumen-session: now launches compositor instead of being a stub.
+- Greeter theme: configured slick-greeter with Yaru-dark theme, user list shown (greeter-hide-users=false).
 
 ## Known bugs
 
-None yet.
+- M1 compositor: weston-terminal test client not installed; compositor logs a warning (non-fatal).
+- Native Lumen session (M6) not implemented; lumen-session launches compositor in nested (winit) mode which needs an X display. Selecting Lumen from the greeter will not yet provide a full native desktop.
 
 ## Missing dependencies
 
-Development packages needed for M1 (compositor) and M2 (shell):
-- libwayland-dev, wayland-protocols, libxkbcommon-dev
-- libinput-dev, libudev-dev, libgbm-dev, libdrm-dev, libseat-dev
-- libegl-dev, libgles2-mesa-dev, libpixman-1-dev
-- libgtk-4-dev, libgtk4-layer-shell-dev
-- xwayland, dbus-user-session, build-essential, pkg-config
+M1 build dependencies: all installed. libudev-dev and pkg-config were reported missing earlier but the workspace builds without them.
 
-These need user approval before installing on the host system.
+M2 (shell) dependencies still needed: libgtk-4-dev and libgtk4-layer-shell-dev are installed.
 
 ## Next single task
 
-Begin M1: Implement Smithay nested X11 compositor that runs as a window inside the existing XFCE session.
+M1 acceptance: verify keyboard/pointer input, focus, move, resize, close manually in the nested window. Then begin M2 (GTK4 shell with layer-shell).
 
 ## M1 Acceptance Criteria
 
